@@ -1,0 +1,28 @@
+# CI: en cada push a develop o main, y en cada pull request,
+# compila los 4 microservicios, corre los tests y arma la imagen Docker de cada uno.
+name: CI
+
+on:
+  push:
+    branches: [develop, main]
+  pull_request:
+
+jobs:
+  microservicios:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        servicio: [gateway, usuarios, turnos, notificaciones]
+    defaults:
+      run:
+        working-directory: microservicios/${{ matrix.servicio }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm run build
+      - run: npm test
+      - name: Imagen Docker
+        run: docker build -t piesparaque/${{ matrix.servicio }}:${{ github.sha }} .

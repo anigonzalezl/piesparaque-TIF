@@ -1,0 +1,43 @@
+# Ambiente DESA: los microservicios + RabbitMQ + PostgreSQL en la compu
+services:
+  gateway:
+    build: ./gateway
+    ports:
+      - "3000:3000"
+    depends_on: [usuarios, turnos, notificaciones]
+
+  usuarios:
+    build: ./usuarios
+    ports:
+      - "3001:3000"
+    environment:
+      DATABASE_URL: postgres://pies:pies@postgres:5432/usuarios
+
+  turnos:
+    build: ./turnos
+    ports:
+      - "3002:3000"
+    environment:
+      DATABASE_URL: postgres://pies:pies@postgres:5432/turnos
+      RABBITMQ_URL: amqp://guest:guest@rabbitmq:5672
+
+  notificaciones:
+    build: ./notificaciones
+    ports:
+      - "3003:3000"
+    environment:
+      RABBITMQ_URL: amqp://guest:guest@rabbitmq:5672
+
+  rabbitmq:
+    image: rabbitmq:4-management
+    ports:
+      - "5672:5672"
+      - "15672:15672"   # panel: http://localhost:15672 (guest / guest)
+
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: pies
+      POSTGRES_PASSWORD: pies
+    ports:
+      - "5432:5432"
