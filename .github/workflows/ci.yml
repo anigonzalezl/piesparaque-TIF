@@ -1,4 +1,4 @@
-# CI: en cada push a develop o main, y en cada pull request,
+﻿# CI: en cada push a develop o main, y en cada pull request,
 # compila los 4 microservicios, corre los tests y arma la imagen Docker de cada uno.
 name: CI
 
@@ -17,10 +17,10 @@ jobs:
       run:
         working-directory: microservicios/${{ matrix.servicio }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
-          node-version: 22
+          node-version: 24
       - run: npm ci
       - run: npm run build
       - run: npm test
